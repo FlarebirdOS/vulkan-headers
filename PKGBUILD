@@ -1,6 +1,6 @@
 pkgname=vulkan-headers
-pkgver=1.4.326
-pkgrel=1
+pkgver=1.4.328.1
+pkgrel=2
 pkgdesc="Vulkan header files"
 arch=('x86_64')
 url="https://www.khronos.org/vulkan"
@@ -11,14 +11,24 @@ license=(
 groups=('vulkan-devel')
 makedepends=(
     'cmake'
+    'git'
     'ninja'
     'python'
 )
-source=(https://github.com/KhronosGroup/Vulkan-Headers/archive/v${pkgver}/Vulkan-Headers-${pkgver}.tar.gz)
-sha256sums=(19eed9a3f1e96f7fa2a30317f99374103589fba5766f9743ab61265c6889c099)
+source=(git+ssh://git@github.com/KhronosGroup/Vulkan-Headers#tag=vulkan-sdk-${pkgver}
+    0001-Remove-Werror.patch)
+sha256sums=(e41b9597581e451bdd879d3286fc30ff4cfc84685042398cda0b646f6aa370de
+    9ff43b3b4d7c5311ff1e846d60d9029788881a049c205332bd523b84b624fb3d)
+
+prepare() {
+    cd Vulkan-Headers
+
+    # GCC 15 fix
+    git apply -3 ${srcdir}/0001-Remove-Werror.patch
+}
 
 build() {
-    cd Vulkan-Headers-${pkgver}
+    cd Vulkan-Headers
 
     local cmake_args=(
         -B flarebird-build
@@ -36,7 +46,7 @@ build() {
 }
 
 package() {
-    cd Vulkan-Headers-${pkgver}
+    cd Vulkan-Headers
 
     DESTDIR=${pkgdir} cmake --install flarebird-build
 
